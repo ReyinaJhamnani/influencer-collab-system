@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InfluencerCollab</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--coral:#FF6B6B;--yellow:#FFD93D;--mint:#6BCB77;--sky:#4D96FF;--purple:#C77DFF;--orange:#FF9A3C;--dark:#1A1A2E;--bg:#F7F3FF;--card:#ffffff;--text:#2d2d2d;--muted:#888;--border:#eee;--input-bg:#fafafa;}
+[data-theme="dark"]{--bg:#0f0f1a;--card:#1e1e30;--text:#f0f0f0;--muted:#aaa;--border:#2a2a3d;--input-bg:#252538;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background 0.3s,color 0.3s;}
+
+/* LOGIN */
+.login-screen{position:fixed;inset:0;background:#1e3a5f url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='80' height='80' fill='none' stroke='%2393c5fd' stroke-width='0.5' stroke-opacity='0.4'/%3E%3C/svg%3E") repeat;display:flex;align-items:center;justify-content:center;z-index:1000;transition:opacity 0.5s;}
+.login-screen::before{content:'';position:absolute;inset:0;background:rgba(10,10,30,0.30);backdrop-filter:blur(2px);z-index:0;}
+.login-screen .login-box{position:relative;z-index:1;}
+.login-screen.hide{opacity:0;pointer-events:none;}
+.login-box{background:rgba(255,255,255,0.20);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:2.5rem;width:90%;max-width:420px;text-align:center;}
+.login-logo{font-family:'Boogaloo',cursive;font-size:2.2rem;color:white;margin-bottom:0.3rem;}
+.login-logo span{color:#FFD93D;}
+.login-sub{color:rgba(255,255,255,0.6);font-size:1rem;margin-bottom:2rem;}
+.login-input{width:100%;padding:0.75rem 1rem;border:1px solid rgba(255,255,255,0.15);border-radius:12px;background:rgba(255,255,255,0.08);color:white;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:600;outline:none;margin-bottom:0.8rem;transition:border-color 0.2s;}
+.login-input::placeholder{color:rgba(255,255,255,0.4);}
+.login-input:focus{border-color:#4D96FF;}
+#su-role option{color:black;}
+.login-btn{width:100%;padding:0.8rem;border:none;border-radius:12px;background:linear-gradient(135deg,#FF6B6B,#ff8e53);color:white;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:all 0.2s;margin-top:0.4rem;}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,107,0.4);}
+.login-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.login-error{color:#FF6B6B;font-size:0.82rem;font-weight:700;margin-top:0.5rem;display:none;}
+
+/* NAV */
+nav{background:var(--dark);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,0.3);flex-wrap:nowrap;overflow-x:auto;}
+.logo{font-family:'Boogaloo',cursive;font-size:1.7rem;color:white;white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--yellow);}
+.nav-tabs{display:flex;gap:4px;flex:1;justify-content:center;overflow-x:auto;padding:0 0.5rem;}
+.nav-tab{padding:0.38rem 0.75rem;border:none;border-radius:20px;background:transparent;color:rgba(255,255,255,0.6);font-family:'Nunito',sans-serif;font-weight:700;font-size:0.74rem;cursor:pointer;transition:all 0.2s;position:relative;white-space:nowrap;}
+.nav-tab:hover{color:white;background:rgba(255,255,255,0.1);}
+.nav-tab.active{color:var(--dark);background:var(--yellow);}
+.nav-badge{position:absolute;top:-5px;right:-5px;background:var(--coral);color:white;border-radius:50%;width:17px;height:17px;font-size:0.6rem;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.nav-right{display:flex;align-items:center;gap:0.7rem;flex-shrink:0;}
+.gsearch{background:rgba(255,255,255,0.1);border:none;color:white;padding:0.4rem 0.9rem;border-radius:20px;font-family:'Nunito',sans-serif;font-size:0.8rem;width:140px;outline:none;}
+.gsearch::placeholder{color:rgba(255,255,255,0.4);}
+.dark-btn{background:rgba(255,255,255,0.12);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;transition:all 0.2s;flex-shrink:0;}
+.dark-btn:hover{background:rgba(255,255,255,0.22);}
+.uchip{display:flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.1);border-radius:20px;padding:0.28rem 0.7rem 0.28rem 0.28rem;}
+.uav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:900;color:white;}
+.uname{color:white;font-size:0.75rem;font-weight:700;white-space:nowrap;}
+.logout-btn{background:rgba(255,107,107,0.2);border:1px solid rgba(255,107,107,0.3);color:#FF6B6B;padding:0.28rem 0.65rem;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.74rem;cursor:pointer;white-space:nowrap;}
+
+/* PAGES */
+.page{display:none;padding:1.8rem;animation:fadeIn 0.35s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.page-title{font-family:'Boogaloo',cursive;font-size:2rem;margin-bottom:1.5rem;}
+
+/* CARD */
+.card{background:var(--card);border-radius:18px;padding:1.4rem;box-shadow:0 4px 20px rgba(0,0,0,0.07);margin-bottom:1.4rem;border:1px solid var(--border);}
+.card-title{font-family:'Boogaloo',cursive;font-size:1.2rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.stat-card{border-radius:18px;padding:1.2rem;color:white;box-shadow:0 8px 20px rgba(0,0,0,0.12);transition:transform 0.2s;}
+.stat-card:hover{transform:translateY(-3px);}
+.s-emoji{font-size:1.5rem;margin-bottom:0.3rem;}
+.s-label{font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:0.85;}
+.s-value{font-family:'Boogaloo',cursive;font-size:2rem;line-height:1.1;}
+.sc-coral{background:linear-gradient(135deg,#FF6B6B,#ff8e53);}
+.sc-sky{background:linear-gradient(135deg,#4D96FF,#6eb5ff);}
+.sc-mint{background:linear-gradient(135deg,#6BCB77,#52d46a);}
+.sc-purple{background:linear-gradient(135deg,#C77DFF,#a855f7);}
+.sc-yellow{background:linear-gradient(135deg,#f59e0b,#FFD93D);}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;}
+@media(max-width:850px){.grid-2{grid-template-columns:1fr;}}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:0.6rem 0.9rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap;}
+td{padding:0.75rem 0.9rem;border-bottom:1px solid var(--border);font-size:0.88rem;font-weight:600;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,0,0,0.015);}
+[data-theme="dark"] tr:hover td{background:rgba(255,255,255,0.025);}
+
+/* BADGES */
+.badge{display:inline-block;padding:0.2rem 0.65rem;border-radius:20px;font-size:0.72rem;font-weight:800;text-transform:uppercase;}
+.badge-active{background:#dcfce7;color:#16a34a;}
+.badge-pending{background:#fef9c3;color:#b45309;}
+.badge-completed{background:#e0e7ff;color:#4338ca;}
+.badge-paid{background:#dcfce7;color:#15803d;}
+.badge-unpaid{background:#fee2e2;color:#dc2626;}
+
+/* BUTTONS */
+.btn{padding:0.5rem 1.1rem;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.82rem;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:0.35rem;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.15);}
+.btn-coral{background:var(--coral);color:white;}
+.btn-sky{background:var(--sky);color:white;}
+.btn-mint{background:var(--mint);color:white;}
+.btn-red{background:#ef4444;color:white;}
+.btn-ghost{background:var(--border);color:var(--muted);}
+.btn-purple{background:var(--purple);color:white;}
+.btn-sm{padding:0.28rem 0.65rem;font-size:0.74rem;border-radius:8px;}
+
+/* PROFILE PICS */
+.prof-pic{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--border);}
+.prof-pic-sm{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--border);}
+.flex-row{display:flex;align-items:center;gap:0.5rem;}
+
+/* SEARCH */
+.search-bar{display:flex;gap:0.6rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center;}
+.search-input{flex:1;min-width:160px;padding:0.6rem 1rem;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:600;background:var(--input-bg);color:var(--text);outline:none;transition:border-color 0.2s;}
+.search-input:focus{border-color:var(--sky);}
+.filter-select{padding:0.6rem 0.8rem;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:0.82rem;font-weight:700;background:var(--input-bg);color:var(--text);outline:none;cursor:pointer;}
+
+/* INF CARDS */
+.inf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;}
+.inf-card{background:var(--card);border-radius:18px;padding:1.3rem 1rem;box-shadow:0 4px 20px rgba(0,0,0,0.07);text-align:center;transition:transform 0.2s;position:relative;overflow:hidden;border:1px solid var(--border);}
+.inf-card:hover{transform:translateY(-4px);}
+.inf-top{position:absolute;top:0;left:0;right:0;height:5px;}
+.inf-pic{width:70px;height:70px;border-radius:50%;margin:0.7rem auto 0.5rem;border:3px solid var(--border);display:block;}
+.inf-name{font-family:'Boogaloo',cursive;font-size:1.1rem;margin-bottom:0.15rem;}
+.inf-handle{color:var(--muted);font-size:0.78rem;margin-bottom:0.4rem;}
+.inf-niche-tag{display:inline-block;padding:0.18rem 0.6rem;border-radius:20px;font-size:0.72rem;font-weight:800;margin-bottom:0.6rem;}
+.inf-stats{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);padding-top:0.7rem;margin-top:0.3rem;gap:0.2rem;}
+.inf-stat-item{display:flex;flex-direction:column;align-items:center;padding:0 0.2rem;}
+.inf-stat-val{font-family:'Boogaloo',cursive;font-size:0.95rem;line-height:1.2;}
+.inf-stat-label{font-size:0.6rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.3px;margin-top:0.1rem;white-space:nowrap;}
+.inf-card-actions{display:flex;gap:0.4rem;margin-top:0.8rem;}
+.inf-card-actions .btn{flex:1;justify-content:center;font-size:0.75rem;}
+
+/* BRAND CARDS */
+.brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.1rem;}
+.brand-card{background:var(--card);border-radius:18px;padding:1.4rem;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid var(--border);transition:transform 0.2s;position:relative;overflow:hidden;}
+.brand-card:hover{transform:translateY(-4px);}
+.brand-top{position:absolute;top:0;left:0;right:0;height:5px;}
+.brand-logo{width:60px;height:60px;border-radius:14px;margin-bottom:0.8rem;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:white;}
+.brand-name{font-family:'Boogaloo',cursive;font-size:1.2rem;margin-bottom:0.2rem;}
+.brand-detail{font-size:0.82rem;color:var(--muted);font-weight:600;margin-bottom:0.25rem;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--border);border-radius:8px;height:7px;overflow:hidden;margin-top:0.35rem;}
+.progress-fill{height:100%;border-radius:8px;transition:width 0.6s ease;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border-radius:20px;padding:1.8rem;width:92%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes popIn{from{transform:scale(0.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-family:'Boogaloo',cursive;font-size:1.4rem;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);}
+.form-group{margin-bottom:0.9rem;}
+.form-group label{display:block;font-size:0.73rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.35rem;}
+.form-group input,.form-group select{width:100%;padding:0.62rem 0.9rem;border:2px solid var(--border);border-radius:11px;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:600;background:var(--input-bg);color:var(--text);outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--sky);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+.modal-actions{display:flex;gap:0.7rem;margin-top:1.2rem;}
+.modal-actions .btn{flex:1;justify-content:center;padding:0.7rem;}
+
+/* CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:600;display:none;align-items:center;justify-content:center;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--card);border-radius:18px;padding:1.8rem;width:90%;max-width:340px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popIn 0.3s ease;}
+.confirm-icon{font-size:2.5rem;margin-bottom:0.7rem;}
+.confirm-title{font-family:'Boogaloo',cursive;font-size:1.3rem;margin-bottom:0.4rem;}
+.confirm-msg{color:var(--muted);font-size:0.88rem;margin-bottom:1.2rem;white-space:pre-line;}
+.confirm-btns{display:flex;gap:0.7rem;justify-content:center;}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:1.5rem;right:1.5rem;z-index:1000;display:flex;flex-direction:column;gap:0.5rem;}
+.toast{background:var(--dark);color:white;padding:0.75rem 1.1rem;border-radius:12px;font-weight:700;font-size:0.85rem;box-shadow:0 8px 24px rgba(0,0,0,0.25);transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);display:flex;align-items:center;gap:0.5rem;min-width:200px;}
+.toast.show{transform:translateX(0);}
+.toast.success{border-left:4px solid var(--mint);}
+.toast.error{border-left:4px solid var(--coral);}
+.toast.info{border-left:4px solid var(--sky);}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,var(--border) 25%,var(--input-bg) 50%,var(--border) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+.sk-row{height:48px;margin-bottom:0.5rem;border-radius:10px;}
+.sk-card{height:240px;border-radius:18px;margin-bottom:0.5rem;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.empty-icon{font-size:3rem;margin-bottom:0.8rem;}
+.empty-title{font-family:'Boogaloo',cursive;font-size:1.4rem;margin-bottom:0.4rem;color:var(--text);}
+.empty-msg{font-size:0.88rem;margin-bottom:1.2rem;}
+
+/* ALERT */
+.alert-banner{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:13px;padding:0.75rem 1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.6rem;font-weight:700;font-size:0.85rem;color:#92400e;}
+
+/* PAY SUMMARY */
+.pay-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.4rem;}
+.pay-box{border-radius:15px;padding:1rem;text-align:center;}
+.p-val{font-family:'Boogaloo',cursive;font-size:1.7rem;}
+.p-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;}
+
+/* LEADERBOARD */
+.lb-item{display:flex;align-items:center;gap:0.8rem;padding:0.7rem;border-radius:11px;margin-bottom:0.4rem;transition:background 0.2s;}
+.lb-item:hover{background:var(--input-bg);}
+.lb-rank{font-family:'Boogaloo',cursive;font-size:1.3rem;width:32px;text-align:center;flex-shrink:0;}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-detail{font-size:0.73rem;color:var(--muted);font-weight:600;}
+.lb-bar-wrap{flex:1;height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+.lb-bar{height:100%;border-radius:4px;}
+.lb-score{font-family:'Boogaloo',cursive;font-size:1.1rem;min-width:52px;text-align:right;}
+
+/* CHART */
+.chart-wrap{position:relative;height:180px;}
+
+/* CAMP CARD */
+.camp-card{background:var(--card);border-radius:13px;padding:0.9rem 1.1rem;margin-bottom:0.7rem;display:flex;align-items:center;gap:0.9rem;box-shadow:0 2px 10px rgba(0,0,0,0.05);border:1px solid var(--border);transition:transform 0.2s;}
+.camp-card:hover{transform:translateX(3px);}
+.camp-icon-box{width:42px;height:42px;border-radius:11px;background:var(--input-bg);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.camp-info{flex:1;min-width:0;}
+.camp-name{font-weight:800;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.camp-meta{font-size:0.75rem;color:var(--muted);font-weight:600;}
+
+/* PROFILE */
+.profile-header{display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;}
+.profile-big-pic{width:90px;height:90px;border-radius:50%;border:4px solid var(--border);}
+
+/* RECEIPT */
+.receipt-box{background:white;border-radius:16px;padding:2rem;max-width:480px;margin:0 auto;border:1px solid #eee;}
+.receipt-header{text-align:center;border-bottom:2px dashed #eee;padding-bottom:1.2rem;margin-bottom:1.2rem;}
+.receipt-logo{font-family:'Boogaloo',cursive;font-size:1.8rem;color:#1A1A2E;}
+.receipt-logo span{color:#FF6B6B;}
+.receipt-row{display:flex;justify-content:space-between;margin-bottom:0.6rem;font-size:0.88rem;font-family:'Nunito',sans-serif;}
+.r-label{color:#888;font-weight:600;}
+.r-val{font-weight:800;color:#2d2d2d;}
+.receipt-total{border-top:2px solid #eee;margin-top:1rem;padding-top:1rem;display:flex;justify-content:space-between;font-family:'Boogaloo',cursive;font-size:1.4rem;color:#2d2d2d;}
+
+/* TOP INF in dashboard */
+.top-inf-row{display:flex;align-items:center;gap:0.7rem;margin-bottom:0.9rem;}
+.top-inf-info{flex:1;min-width:0;}
+.top-inf-name{font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.top-inf-niche{color:var(--muted);font-size:0.76rem;}
+
+@media print{nav,.no-print{display:none!important;}}
+@media(max-width:600px){
+  .pay-summary{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+  nav{height:auto;padding:0.5rem 1rem;flex-wrap:wrap;gap:0.4rem;}
+  .nav-tabs{width:100%;overflow-x:auto;padding-bottom:0.3rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div id="login-main">
+      <div class="login-logo">Influencer<span>Collab</span> 🌟</div>
+      <div class="login-sub">Influencer Management System</div>
+      <input class="login-input" type="text" id="lu" placeholder="Username">
+      <input class="login-input" type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="login-error" id="lerr">❌ Invalid credentials. Try again!</div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Sign In →</button>
+      <div style="margin-top:1rem;text-align:center;font-size:0.82rem;font-weight:700;color:rgba(255,255,255,0.5)">
+        Don't have an account?
+        <span onclick="document.getElementById('signup-box').style.display='block';document.getElementById('login-main').style.display='none'" style="color:#FF6B6B;cursor:pointer;font-weight:800">Create Account →</span>
+      </div>
+    </div>
+    <div id="signup-box" style="display:none">
+      <div style="font-family:'Boogaloo',cursive;font-size:1.4rem;color:white;margin-bottom:1rem">Create Account 🌟</div>
+      <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin-bottom:1rem;font-weight:600">💡 Use your brand name or influencer @handle as username for best matching</div>
+      <input class="login-input" type="text" id="su-name" placeholder="Full Name">
+      <input class="login-input" type="email" id="su-email" placeholder="Email">
+      <input class="login-input" type="text" id="su-user" placeholder="Username (brand name or @handle)">
+      <input class="login-input" type="password" id="su-pass" placeholder="Password">
+      <select class="login-input" id="su-role" style="cursor:pointer;">
+        <option value="">Select Role</option>
+        <option value="brand">🏢 Brand</option>
+        <option value="influencer">⭐ Influencer</option>
+      </select>
+      <button class="login-btn" onclick="doSignup()">Create Account →</button>
+      <div style="margin-top:0.8rem;text-align:center;font-size:0.82rem;font-weight:700;color:rgba(255,255,255,0.5)">
+        Already have an account?
+        <span onclick="document.getElementById('signup-box').style.display='none';document.getElementById('login-main').style.display='block'" style="color:#FF6B6B;cursor:pointer;font-weight:800">Sign In →</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav" style="display:none">
+  <div class="logo">Influencer<span>Collab</span> 🌟</div>
+  <div class="nav-tabs" id="nav-tabs"></div>
+  <div class="nav-right">
+    <input class="gsearch" type="text" placeholder="🔍 Search..." oninput="globalSearch(this.value)">
+    <button class="dark-btn" onclick="toggleDark()" id="darkbtn">🌙</button>
+    <div class="uchip" id="uchip"></div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+  <!-- DASHBOARD -->
+  <div class="page" id="page-dashboard">
+    <div class="page-title" id="dash-title">🏠 Dashboard</div>
+    <div id="alert-area"></div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="grid-2" id="dash-main"></div>
+    <div class="grid-2" id="dash-charts"></div>
+  </div>
+
+  <!-- INFLUENCERS -->
+  <div class="page" id="page-influencers">
+    <div class="page-title">⭐ Influencers</div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="🔍 Search by name or handle..." oninput="filterInf()" id="inf-s">
+      <select class="filter-select" onchange="filterInf()" id="inf-n">
+        <option value="">All Niches</option>
+        <option>Fashion</option><option>Fitness</option><option>Food</option><option>Lifestyle</option><option>Travel</option><option>Tech</option>
+      </select>
+      <button class="btn btn-mint no-print" id="add-inf-btn" style="display:none" onclick="openModal('influencer')">➕ Add</button>
+    </div>
+    <div class="inf-grid" id="inf-grid">
+      <div class="skeleton sk-card"></div>
+      <div class="skeleton sk-card"></div>
+      <div class="skeleton sk-card"></div>
+    </div>
+  </div>
+
+  <!-- BRANDS -->
+  <div class="page" id="page-brands">
+    <div class="page-title">🏢 Brands</div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="🔍 Search brands..." oninput="filterBrands()" id="brand-s">
+      <button class="btn btn-coral no-print" id="add-brand-btn" style="display:none" onclick="openModal('brand')">➕ Add Brand</button>
+    </div>
+    <div class="brand-grid" id="brand-grid">
+      <div class="skeleton sk-card"></div>
+      <div class="skeleton sk-card"></div>
+    </div>
+  </div>
+
+  <!-- CAMPAIGNS -->
+  <div class="page" id="page-campaigns">
+    <div class="page-title">📢 Campaigns</div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="🔍 Search campaigns..." oninput="filterCamp()" id="camp-s">
+      <select class="filter-select" onchange="filterCamp()" id="camp-st">
+        <option value="">All Status</option><option>Active</option><option>Completed</option>
+      </select>
+      <button class="btn btn-sky no-print" id="add-camp-btn" style="display:none" onclick="openModal('campaign')">➕ Add</button>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Campaign</th><th>Brand</th><th>Niche</th><th>Budget</th><th>Status</th><th id="camp-act-th"></th></tr></thead>
+          <tbody id="camp-body"><tr><td colspan="6"><div class="skeleton sk-row"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKS ON -->
+  <div class="page" id="page-workson">
+    <div class="page-title">🤝 Works On</div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="🔍 Search..." oninput="filterWO()" id="wo-s">
+      <button class="btn btn-purple no-print" id="add-wo-btn" style="display:none" onclick="openModal('workson')">➕ Assign</button>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Influencer</th><th>Campaign</th><th>Role</th><th id="wo-act-th"></th></tr></thead>
+          <tbody id="wo-body"><tr><td colspan="4"><div class="skeleton sk-row"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div class="page" id="page-payments">
+    <div class="page-title">💸 Payments</div>
+    <div class="pay-summary">
+      <div class="pay-box" style="background:#dcfce7;color:#16a34a"><div class="p-val" id="p-paid">—</div><div class="p-label">✅ Paid</div></div>
+      <div class="pay-box" style="background:#fee2e2;color:#dc2626"><div class="p-val" id="p-pend">—</div><div class="p-label">⏳ Pending</div></div>
+      <div class="pay-box" style="background:#e0e7ff;color:#4338ca"><div class="p-val" id="p-total">—</div><div class="p-label">📊 Total</div></div>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="🔍 Search payments..." oninput="filterPay()" id="pay-s">
+      <select class="filter-select" onchange="filterPay()" id="pay-f"><option value="">All Status</option><option>Paid</option><option>Pending</option></select>
+      <select class="filter-select" onchange="filterPay()" id="pay-camp"><option value="">All Campaigns</option></select>
+      <select class="filter-select" onchange="filterPay()" id="pay-brand"><option value="">All Brands</option></select>
+      <button class="btn btn-purple no-print" id="add-pay-btn" style="display:none" onclick="openModal('payment')">➕ Add</button>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Influencer</th><th>Campaign</th><th>Brand</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="pay-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="page" id="page-leaderboard">
+    <div class="page-title">🏆 Leaderboard</div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">📈 Top by Followers</div><div id="lb-f"><div class="skeleton sk-row"></div><div class="skeleton sk-row"></div></div></div>
+      <div class="card"><div class="card-title">🔥 Top by Engagement</div><div id="lb-e"><div class="skeleton sk-row"></div><div class="skeleton sk-row"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="page" id="page-analytics">
+    <div class="page-title">📊 Analytics</div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">👥 Influencers by Niche</div><div class="chart-wrap"><canvas id="nicheBarChart"></canvas></div></div>
+      <div class="card"><div class="card-title">📢 Campaign Status</div><div class="chart-wrap"><canvas id="campStatusChart"></canvas></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">💰 Top Earners</div><div id="an-earners"><div class="skeleton sk-row"></div></div></div>
+      <div class="card"><div class="card-title">📋 Quick Stats</div><div id="an-stats"><div class="skeleton sk-row"></div></div></div>
+    </div>
+  </div>
+
+  <!-- MY PROFILE -->
+  <div class="page" id="page-myprofile">
+    <div class="page-title">👤 My Profile</div>
+    <div id="my-profile-content"><div class="skeleton sk-card"></div></div>
+  </div>
+
+  <!-- MY PAYMENTS -->
+  <div class="page" id="page-mypayments">
+    <div class="page-title">💸 My Payments</div>
+    <div class="pay-summary">
+      <div class="pay-box" style="background:#dcfce7;color:#16a34a"><div class="p-val" id="mp-paid">—</div><div class="p-label">✅ Received</div></div>
+      <div class="pay-box" style="background:#fee2e2;color:#dc2626"><div class="p-val" id="mp-pend">—</div><div class="p-label">⏳ Pending</div></div>
+      <div class="pay-box" style="background:#e0e7ff;color:#4338ca"><div class="p-val" id="mp-total">—</div><div class="p-label">📊 Total</div></div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Campaign</th><th>Brand</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead>
+          <tbody id="my-pay-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- RECEIPT OVERLAY -->
+<div class="overlay" id="receipt-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div style="background:var(--card);border-radius:20px;padding:1.5rem;width:92%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popIn 0.3s ease;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;" class="no-print">
+      <span style="font-family:'Boogaloo',cursive;font-size:1.3rem">🧾 Payment Receipt</span>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('receipt-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div id="receipt-content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">Add</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-sky" id="modal-save-btn" onclick="saveModal()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-title">Are you sure?</div>
+    <div class="confirm-msg" id="confirm-msg">This cannot be undone!</div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="document.getElementById('confirm-overlay').classList.remove('open')">Cancel</button>
+      <button class="btn btn-red" id="confirm-yes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  GLOBALS
+// ═══════════════════════════════════════════════════
+window._myBrandId = null;
+window._myInfId   = null;
+
+const BASE = 'https://oracleapex.com/ords/reyina';
+const COLORS = ['#FF6B6B','#4D96FF','#C77DFF','#6BCB77','#FF9A3C','#FF6EB4'];
+const NE = {Fashion:'🌸',Fitness:'💪',Lifestyle:'✨',Food:'🍕',Travel:'✈️',Tech:'💻'};
+const DEFAULT_CREDS = {
+  admin:      {pass:'admin123',   role:'admin'},
+  brand:      {pass:'brand123',   role:'brand'},
+  influencer: {pass:'inf123',     role:'influencer'}
+};
+
+let role = '', user = '', mType = '', editId = null;
+let infs = [], camps = [], pays = [], brands = [], wo = [];
+// Raw unfiltered copies — needed so refresh() can re-filter without re-fetching
+let _rawInfs = [], _rawCamps = [], _rawPays = [], _rawBrands = [], _rawWo = [];
+let charts = {};
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+const fmt    = n => !n ? '0' : n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : String(n);
+const fmtAmt = n => '₹' + (n || 0).toLocaleString();
+const gc     = i => COLORS[i % COLORS.length];
+const pp     = (name, color) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${color.replace('#','')}&color=fff&size=128&bold=true`;
+const empty  = (icon, title, msg, btn='') => `<div class="empty-state"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div class="empty-msg">${msg}</div>${btn}</div>`;
+// Normalise a string for fuzzy comparison: lowercase, strip @, spaces, dashes, dots
+const norm   = s => (s || '').toLowerCase().replace(/[@\s_\-\.]/g, '');
+
+function toast(msg, type = 'success') {
+  const w = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = (type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️') + ' ' + msg;
+  w.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
+}
+
+function toggleDark() {
+  const h = document.documentElement;
+  const d = h.getAttribute('data-theme') === 'dark';
+  h.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('darkbtn').textContent = d ? '🌙' : '☀️';
+}
+
+function animateCounter(id, target) {
+  const el = document.getElementById(id); if (!el) return;
+  let c = 0; const s = Math.ceil(target / 20);
+  const t = setInterval(() => { c = Math.min(c + s, target); el.textContent = c; if (c >= target) clearInterval(t); }, 40);
+}
+
+// ═══════════════════════════════════════════════════
+//  AUTH — LOGIN 
+// ═══════════════════════════════════════════════════
+async function doLogin() {
+  const username = document.getElementById('lu').value.trim().toLowerCase();
+  const password = document.getElementById('lp').value;
+  const errEl    = document.getElementById('lerr');
+  const btn      = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+
+  if (!username || !password) { toast('Enter username and password', 'error'); return; }
+
+  btn.disabled = true; btn.textContent = '⏳ Signing in...';
+
+  try {
+    // ── 1. Hardcoded admin ──────────────────────────
+    if (username === 'admin' && password === 'admin123') {
+      role = 'admin'; user = username;
+      await fetchAndStoreAll();
+      // admin sees everything, no identity resolution needed
+      renderAll();
+      closeAuth();
+      return;
+    }
+
+    // ── 2. Fetch DB data first so we can match against it ──
+    await fetchAndStoreAll();
+
+    // ── 3. Check localStorage signup users ─────────
+    const storedUsers = JSON.parse(localStorage.getItem('ic_users') || '{}');
+    const allCreds    = Object.assign({}, DEFAULT_CREDS, storedUsers);
+
+    if (allCreds[username] && allCreds[username].pass === password) {
+      role = allCreds[username].role;
+      user = username;
+      resolveIdentity();   // map username → DB record
+      applyRoleFilters();  // filter with real ID
+      renderAll();
+      closeAuth();
+      return;
+    }
+
+    // ── 4. Auto-detect directly from DB records ─────
+    // Allows brand/influencer DB records to log in by name/handle
+    const uNorm = norm(username);
+
+    const matchedInf = _rawInfs.find(i =>
+      norm(i.handle)   === uNorm ||
+      norm(i.inf_name) === uNorm ||
+      norm(i.email || '') === uNorm
+    );
+
+    if (matchedInf) {
+      // Password is whatever they typed 
+      role = 'influencer'; user = username;
+      window._myInfId = Number(matchedInf.inf_id);
+      // infs/camps etc are raw here; no filtering needed for influencer (renderDashboard uses _myInfId)
+      renderAll();
+      closeAuth();
+      return;
+    }
+
+    const matchedBrand = _rawBrands.find(b =>
+      norm(b.brand_name) === uNorm ||
+      norm(b.brand_name).includes(uNorm) ||
+      uNorm.includes(norm(b.brand_name)) ||
+      norm(b.email || '').startsWith(uNorm)
+    );
+
+    if (matchedBrand) {
+      role = 'brand'; user = username;
+      window._myBrandId = Number(matchedBrand.brand_id);
+      applyRoleFilters();
+      renderAll();
+      closeAuth();
+      return;
+    }
+
+    // ── 5. Nothing matched ──────────────────────────
+    errEl.style.display = 'block';
+
+  } catch (e) {
+    console.error('[Login error]', e);
+    toast('Login failed — check connection', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In →';
+  }
+}
+
+// ── AUTH — SIGNUP ────────────────────────────────
+function doSignup() {
+  const name    = document.getElementById('su-name').value.trim();
+  const email   = document.getElementById('su-email').value.trim();
+  const newUser = document.getElementById('su-user').value.trim().toLowerCase();
+  const pass    = document.getElementById('su-pass').value;
+  const r       = document.getElementById('su-role').value;
+
+  if (!name || !email || !newUser || !pass || !r) { toast('Please fill all fields!', 'error'); return; }
+
+  const storedUsers = JSON.parse(localStorage.getItem('ic_users') || '{}');
+  if (storedUsers[newUser] || DEFAULT_CREDS[newUser]) { toast('Username already exists!', 'error'); return; }
+
+  storedUsers[newUser] = { pass, role: r, name, email };
+  localStorage.setItem('ic_users', JSON.stringify(storedUsers));
+
+  toast('Account created! Use your brand name or @handle as username for best matching.', 'success');
+  setTimeout(() => {
+    document.getElementById('signup-box').style.display  = 'none';
+    document.getElementById('login-main').style.display  = 'block';
+    ['su-name','su-email','su-user','su-pass'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('su-role').value = '';
+  }, 2000);
+}
+
+// ── CLOSE AUTH → SHOW APP ───────────────────────
+function closeAuth() {
+  document.getElementById('login-screen').classList.add('hide');
+  setTimeout(() => {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-nav').style.display     = 'flex';
+    document.getElementById('app').style.display          = 'block';
+    setupNav();
+    goPage('dashboard', document.querySelector('.nav-tab'));
+  }, 400);
+}
+
+// ── LOGOUT ──────────────────────────────────────
+function logout() {
+  role = ''; user = '';
+  window._myBrandId = null; window._myInfId = null;
+  infs = []; camps = []; pays = []; brands = []; wo = [];
+  _rawInfs = []; _rawCamps = []; _rawPays = []; _rawBrands = []; _rawWo = [];
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-screen').classList.remove('hide');
+  document.getElementById('main-nav').style.display = 'none';
+  document.getElementById('app').style.display      = 'none';
+  document.getElementById('lu').value = '';
+  document.getElementById('lp').value = '';
+  document.getElementById('lerr').style.display = 'none';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+}
+
+// ═══════════════════════════════════════════════════
+//  IDENTITY RESOLUTION 
+//  Call AFTER fetchAndStoreAll(). Maps username → DB record.
+// ═══════════════════════════════════════════════════
+function resolveIdentity() {
+  window._myBrandId = null;
+  window._myInfId   = null;
+  const uNorm = norm(user);
+
+  if (role === 'brand') {
+    // Try exact match first, then partial
+    let matched = _rawBrands.find(b => norm(b.brand_name) === uNorm);
+    if (!matched) matched = _rawBrands.find(b => norm(b.brand_name).includes(uNorm) || uNorm.includes(norm(b.brand_name)));
+    if (!matched) matched = _rawBrands.find(b => norm(b.email || '').startsWith(uNorm));
+
+    if (matched) {
+      window._myBrandId = Number(matched.brand_id);
+      console.log('[Auth] Brand resolved:', matched.brand_name, '→ ID:', window._myBrandId);
+    } else {
+      
+      window._myBrandId = 'ALL';
+      console.warn('[Auth] No DB brand matched "' + user + '" — showing all brand data');
+    }
+  }
+
+  if (role === 'influencer') {
+    let matched = _rawInfs.find(i => norm(i.handle) === uNorm || norm(i.handle) === '@' + uNorm);
+    if (!matched) matched = _rawInfs.find(i => norm(i.inf_name) === uNorm);
+    if (!matched) matched = _rawInfs.find(i => norm(i.email || '') === uNorm);
+
+    if (matched) {
+      window._myInfId = Number(matched.inf_id);
+      console.log('[Auth] Influencer resolved:', matched.inf_name, '→ ID:', window._myInfId);
+    } else {
+      window._myInfId = _rawInfs[0] ? Number(_rawInfs[0].inf_id) : null;
+      console.warn('[Auth] No DB influencer matched "' + user + '" — using first record');
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  ROLE FILTERS 
+//  Works on the raw arrays, writes filtered results
+//  into the working arrays (infs, camps, pays, etc.)
+// ═══════════════════════════════════════════════════
+function applyRoleFilters() {
+  // Reset working arrays from raw
+  infs   = [..._rawInfs];
+  camps  = [..._rawCamps];
+  pays   = [..._rawPays];
+  brands = [..._rawBrands];
+  wo     = [..._rawWo];
+
+  if (role === 'brand') {
+    if (window._myBrandId === 'ALL') return; // no filter — show everything
+
+    const bid = Number(window._myBrandId);
+    camps  = camps.filter(c  => Number(c.brand_id)  === bid);
+    pays   = pays.filter(p   => Number(p.brand_id)  === bid);
+    brands = brands.filter(b => Number(b.brand_id)  === bid);
+    const myCampIds = new Set(camps.map(c => Number(c.camp_id)));
+    wo     = wo.filter(w => myCampIds.has(Number(w.camp_id)));
+    // infs: show all (brand needs to browse all influencers to hire)
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  DATA FETCHING
+// ═══════════════════════════════════════════════════
+async function fetchAll(ep) {
+  const r = await fetch(`${BASE}/${ep}/`);
+  const d = await r.json();
+  return d.items || [];
+}
+
+// Fetch into raw arrays. Does NOT filter.
+async function fetchAndStoreAll() {
+  [_rawInfs, _rawCamps, _rawPays, _rawBrands, _rawWo] = await Promise.all([
+    fetchAll('influencer'),
+    fetchAll('campaign'),
+    fetchAll('payment'),
+    fetchAll('brand'),
+    fetchAll('works_on')
+  ]);
+  // Default working arrays = raw (admin/unfiltered state)
+  infs   = [..._rawInfs];
+  camps  = [..._rawCamps];
+  pays   = [..._rawPays];
+  brands = [..._rawBrands];
+  wo     = [..._rawWo];
+}
+
+// Full load: fetch → resolve identity → filter → render
+async function loadAll() {
+  try {
+    await fetchAndStoreAll();
+    resolveIdentity();
+    applyRoleFilters();
+    renderAll();
+  } catch (e) {
+    console.error(e);
+    toast('Failed to load data', 'error');
+  }
+}
+
+// Refresh after CRUD: fetch fresh → re-apply same identity/filters → render
+async function refresh() {
+  try {
+    await fetchAndStoreAll();
+    resolveIdentity();
+    applyRoleFilters();
+    renderAll();
+  } catch (e) {
+    toast('Refresh failed', 'error');
+  }
+}
+
+// Render everything
+function renderAll() {
+  renderDashboard();
+  renderInfs(infs);
+  renderBrands(brands);
+  renderCamps(camps);
+  renderWO(wo);
+  renderPays(pays);
+  renderLB();
+  updateBadge();
+  checkAlerts();
+  if (role === 'influencer') {
+    renderMyProfile();
+    renderMyPayments();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════
+function setupNav() {
+  const T = {
+    admin: [
+      {id:'dashboard',l:'🏠 Dashboard'},
+      {id:'influencers',l:'⭐ Influencers'},
+      {id:'brands',l:'🏢 Brands'},
+      {id:'campaigns',l:'📢 Campaigns'},
+      {id:'workson',l:'🤝 Works On'},
+      {id:'payments',l:'💸 Payments',b:true},
+      {id:'leaderboard',l:'🏆 Leaderboard'},
+      {id:'analytics',l:'📊 Analytics'}
+    ],
+    brand: [
+      {id:'dashboard',l:'🏠 Dashboard'},
+      {id:'influencers',l:'⭐ Influencers'},
+      {id:'campaigns',l:'📢 Campaigns'},
+      {id:'workson',l:'🤝 Works On'},
+      {id:'payments',l:'💸 Payments',b:true},
+      {id:'leaderboard',l:'🏆 Leaderboard'},
+      {id:'analytics',l:'📊 Analytics'}
+    ],
+    influencer: [
+      {id:'dashboard',l:'🏠 Dashboard'},
+      {id:'myprofile',l:'👤 My Profile'},
+      {id:'mypayments',l:'💸 My Payments',b:true},
+      {id:'leaderboard',l:'🏆 Leaderboard'}
+    ]
+  };
+
+  document.getElementById('nav-tabs').innerHTML = T[role].map(t =>
+    `<button class="nav-tab" onclick="goPage('${t.id}',this)">${t.l}${t.b ? `<span class="nav-badge" id="pending-badge" style="display:none">0</span>` : ''}</button>`
+  ).join('');
+
+  if (role === 'admin' || role === 'brand') {
+    ['add-inf-btn','add-brand-btn','add-camp-btn','add-wo-btn','add-pay-btn'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.style.display = 'inline-flex';
+    });
+    ['camp-act-th','wo-act-th'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.textContent = 'Actions';
+    });
+  }
+
+  const rc = {admin:'#ef4444', brand:'#4D96FF', influencer:'#6BCB77'};
+  document.getElementById('uchip').innerHTML =
+    `<div class="uav" style="background:${rc[role]}">${user[0].toUpperCase()}</div>
+     <div class="uname">${user} <span style="opacity:0.6;font-size:0.7rem">(${role})</span></div>`;
+}
+
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'analytics')  drawAnalytics();
+  if (id === 'myprofile')  renderMyProfile();
+  if (id === 'mypayments') renderMyPayments();
+}
+
+function globalSearch(q) {
+  if (!q) { renderInfs(infs); renderCamps(camps); renderBrands(brands); return; }
+  const lq = q.toLowerCase();
+  renderInfs(infs.filter(i => (i.inf_name||'').toLowerCase().includes(lq) || (i.niche||'').toLowerCase().includes(lq)));
+  renderCamps(camps.filter(c => (c.camp_name||'').toLowerCase().includes(lq)));
+  renderBrands(brands.filter(b => (b.brand_name||'').toLowerCase().includes(lq)));
+}
+
+// ═══════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════
+function renderDashboard() {
+  const paid = pays.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount), 0);
+  const pend = pays.filter(p => p.status === 'Pending').reduce((s, p) => s + Number(p.amount), 0);
+
+  if (role === 'influencer') {
+    const myInf = infs.find(i => Number(i.inf_id) === Number(window._myInfId));
+    const displayName = myInf ? myInf.inf_name : user;
+    document.getElementById('dash-title').textContent = '🏠 Welcome, ' + displayName + '!';
+
+    const myP = pays.filter(p => Number(p.inf_id) === Number(window._myInfId));
+    const myPaid = myP.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount), 0);
+    const myPend = myP.filter(p => p.status === 'Pending').reduce((s, p) => s + Number(p.amount), 0);
+    const woIds   = [...new Set(wo.filter(w => Number(w.inf_id) === Number(window._myInfId)).map(w => Number(w.camp_id)))];
+    const campIds = [...new Set([...myP.map(p => Number(p.camp_id)), ...woIds])];
+    const myCampCount = campIds.length;
+    const sortedInfs = [..._rawInfs].sort((a, b) => b.followers - a.followers);
+    const myRank = sortedInfs.findIndex(i => Number(i.inf_id) === Number(window._myInfId)) + 1;
+
+    document.getElementById('stats-grid').innerHTML = `
+      <div class="stat-card sc-coral"><div class="s-emoji">💸</div><div class="s-label">My Earnings</div><div class="s-value">${fmtAmt(myPaid)}</div></div>
+      <div class="stat-card sc-sky"><div class="s-emoji">⏳</div><div class="s-label">Pending</div><div class="s-value">${fmtAmt(myPend)}</div></div>
+      <div class="stat-card sc-mint"><div class="s-emoji">📢</div><div class="s-label">Campaigns</div><div class="s-value">${myCampCount}</div></div>
+      <div class="stat-card sc-purple"><div class="s-emoji">🏆</div><div class="s-label">My Rank</div><div class="s-value">#${myRank || '—'}</div></div>`;
+
+    const myCamps = camps.filter(c => campIds.includes(Number(c.camp_id)));
+    const ch = myCamps.length ? myCamps.map(c => {
+      const sc = c.status === 'Active' ? 'badge-active' : c.status === 'Pending' ? 'badge-pending' : 'badge-completed';
+      return `<div class="camp-card"><div class="camp-icon-box">${c.status === 'Active' ? '🟢' : c.status === 'Pending' ? '🟡' : '✅'}</div><div class="camp-info"><div class="camp-name">${c.camp_name}</div><div class="camp-meta">${fmtAmt(c.budget)}</div></div><span class="badge ${sc}">${c.status}</span></div>`;
+    }).join('') : empty('📢','No Campaigns','You have not been assigned to any campaigns yet.');
+
+    const rp = myP.slice(0, 4);
+    const rph = rp.length ? `<table><thead><tr><th>Campaign</th><th>Amount</th><th>Status</th></tr></thead><tbody>` +
+      rp.map(p => {
+        const c = camps.find(x => Number(x.camp_id) === Number(p.camp_id));
+        return `<tr><td>${c ? c.camp_name : 'Campaign ' + p.camp_id}</td><td style="font-weight:900;color:${p.status === 'Paid' ? '#16a34a' : '#dc2626'}">${fmtAmt(p.amount)}</td><td><span class="badge ${p.status === 'Paid' ? 'badge-paid' : 'badge-unpaid'}">${p.status}</span></td></tr>`;
+      }).join('') + `</tbody></table>` : empty('💸','No Payments','No payment records yet.');
+
+    document.getElementById('dash-main').innerHTML =
+      `<div class="card"><div class="card-title">📢 My Campaigns</div>${ch}</div>
+       <div class="card"><div class="card-title">💸 Recent Payments</div>${rph}</div>`;
+
+    const pendingPays = pays.filter(p => Number(p.inf_id) === Number(window._myInfId) && p.status === 'Pending');
+    document.getElementById('alert-area').innerHTML = pendingPays.length
+      ? `<div class="alert-banner">⚠️ You have <strong>${pendingPays.length} pending payment(s)</strong> waiting!</div>` : '';
+    document.getElementById('dash-charts').innerHTML = '';
+    return;
+  }
+
+  // ── Admin / Brand dashboard ──────────────────
+  document.getElementById('dash-title').textContent = '🏠 Dashboard';
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card sc-coral"><div class="s-emoji">⭐</div><div class="s-label">Influencers</div><div class="s-value" id="stat-inf">0</div></div>
+    <div class="stat-card sc-sky"><div class="s-emoji">📢</div><div class="s-label">Campaigns</div><div class="s-value" id="stat-camp">0</div></div>
+    <div class="stat-card sc-mint"><div class="s-emoji">💸</div><div class="s-label">Total Paid</div><div class="s-value">${fmtAmt(paid)}</div></div>
+    <div class="stat-card sc-purple"><div class="s-emoji">⏳</div><div class="s-label">Pending</div><div class="s-value">${fmtAmt(pend)}</div></div>
+    <div class="stat-card sc-yellow"><div class="s-emoji">🏢</div><div class="s-label">Brands</div><div class="s-value" id="stat-brand">0</div></div>`;
+
+  animateCounter('stat-inf', infs.length);
+  animateCounter('stat-camp', camps.length);
+  animateCounter('stat-brand', brands.length);
+
+  const sortedTop = [...infs].sort((a, b) => b.followers - a.followers).slice(0, 5);
+  const ih = sortedTop.length ? sortedTop.map((inf, i) => {
+    const color = gc(i); const pct = Math.round((inf.followers / sortedTop[0].followers) * 100);
+    return `<div class="top-inf-row">
+      <img src="${pp(inf.inf_name, color)}" class="prof-pic-sm" style="flex-shrink:0">
+      <div class="top-inf-info">
+        <div class="top-inf-name">${inf.inf_name} <span style="color:var(--muted);font-size:0.76rem;font-weight:600">• ${inf.niche}</span></div>
+        <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+      <div style="font-weight:900;color:${color};font-size:0.9rem;flex-shrink:0">${fmt(inf.followers)}</div>
+    </div>`;
+  }).join('') : empty('⭐','No Influencers','Add influencers to see them here!');
+
+  const ch = camps.length ? camps.map(c => {
+    const sc = c.status === 'Active' ? 'badge-active' : c.status === 'Pending' ? 'badge-pending' : 'badge-completed';
+    return `<div class="camp-card"><div class="camp-icon-box">${c.status === 'Active' ? '🟢' : c.status === 'Pending' ? '🟡' : '✅'}</div><div class="camp-info"><div class="camp-name">${c.camp_name}</div><div class="camp-meta">${fmtAmt(c.budget)}</div></div><span class="badge ${sc}">${c.status}</span></div>`;
+  }).join('') : empty('📢','No Campaigns','Add a campaign to get started!');
+
+  document.getElementById('dash-main').innerHTML = `
+    <div class="card"><div class="card-title">📢 Campaigns<button class="btn btn-sky btn-sm no-print" style="margin-left:auto" onclick="openModal('campaign')">➕ Add</button></div>${ch}</div>
+    <div class="card"><div class="card-title">⭐ Top Influencers</div>${ih}</div>`;
+
+  document.getElementById('dash-charts').innerHTML = `
+    <div class="card"><div class="card-title">💰 Budget by Niche</div><div class="chart-wrap" style="height:180px"><canvas id="nicheChart"></canvas></div></div>
+    <div class="card"><div class="card-title">💸 Payment Overview</div><div class="chart-wrap"><canvas id="payChart"></canvas></div></div>`;
+
+  setTimeout(() => {
+    const n = {}; camps.forEach(c => { if (c.niche && c.budget) n[c.niche] = (n[c.niche] || 0) + Number(c.budget); });
+    const c1 = document.getElementById('nicheChart');
+    if (c1) {
+      if (charts.niche) charts.niche.destroy();
+      charts.niche = new Chart(c1.getContext('2d'), {
+        type:'bar', data:{labels:Object.keys(n), datasets:[{label:'Total Budget (₹)', data:Object.values(n), backgroundColor:COLORS, borderRadius:8, borderSkipped:false}]},
+        options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>`₹${ctx.raw.toLocaleString()}`}}}, scales:{y:{beginAtZero:true, ticks:{callback:v=>'₹'+v.toLocaleString()}}}}
+      });
+    }
+    const c2 = document.getElementById('payChart');
+    if (c2) {
+      if (charts.pay) charts.pay.destroy();
+      charts.pay = new Chart(c2.getContext('2d'), {
+        type:'doughnut', data:{labels:['Paid','Pending'], datasets:[{data:[paid,pend], backgroundColor:['#6BCB77','#FF6B6B'], borderWidth:2, borderColor:'rgba(255,255,255,0.5)'}]},
+        options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{font:{family:'Nunito'}, boxWidth:12}}}}
+      });
+    }
+  }, 150);
+}
+
+// ═══════════════════════════════════════════════════
+//  INFLUENCERS
+// ═══════════════════════════════════════════════════
+function renderInfs(list) {
+  const g = document.getElementById('inf-grid');
+  const canEdit = role === 'admin';
+  if (!list.length) {
+    g.innerHTML = empty('⭐','No Influencers Found','Try changing your search or filter.',
+      canEdit ? `<button class="btn btn-mint" onclick="openModal('influencer')">➕ Add Influencer</button>` : '');
+    return;
+  }
+  g.innerHTML = list.map(inf => {
+    const color = gc(infs.indexOf(inf)); const emoji = NE[inf.niche] || '⭐';
+    return `<div class="inf-card">
+      <div class="inf-top" style="background:${color}"></div>
+      <img src="${pp(inf.inf_name, color)}" class="inf-pic">
+      <div class="inf-name">${inf.inf_name}</div>
+      <div class="inf-handle">${inf.handle || '—'}</div>
+      <div style="font-size:0.7rem;color:var(--muted);font-weight:700;margin-bottom:0.3rem">ID: ${inf.inf_id}</div>
+      <div class="inf-niche-tag" style="background:${color}18;color:${color}">${emoji} ${inf.niche}</div>
+      <div class="inf-stats">
+        <div class="inf-stat-item">
+          <div class="inf-stat-val" style="color:${color}">${fmt(inf.followers)}</div>
+          <div class="inf-stat-label">Followers</div>
+        </div>
+        <div class="inf-stat-item">
+          <div class="inf-stat-val" style="color:${color}">${inf.engagement_rate}%</div>
+          <div class="inf-stat-label">Engagement</div>
+        </div>
+        <div class="inf-stat-item">
+          <div class="inf-stat-val" style="color:${color};font-size:0.8rem">${inf.city || '—'}</div>
+          <div class="inf-stat-label">City</div>
+        </div>
+      </div>
+      ${canEdit
+        ? `<div class="inf-card-actions"><button class="btn btn-sky btn-sm" onclick="openEditModal('influencer',${inf.inf_id})">✏️ Edit</button><button class="btn btn-red btn-sm" onclick="confirmDel('influencer',${inf.inf_id},'${inf.inf_name}')">🗑️</button></div>`
+        : role === 'brand'
+          ? `<div class="inf-card-actions"><button class="btn btn-mint btn-sm" style="width:100%;justify-content:center" onclick="hireInfluencer('${inf.inf_name}',${inf.inf_id})">🤝 Hire</button></div>`
+          : ''}
+    </div>`;
+  }).join('');
+}
+
+function hireInfluencer(name, id) {
+  document.getElementById('modal-title-text').textContent = '🤝 Hire ' + name;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group"><label>Influencer</label>
+      <input style="width:100%;padding:0.62rem 0.9rem;border:2px solid var(--border);border-radius:11px;font-family:'Nunito',sans-serif;font-size:0.9rem;background:var(--border);color:var(--muted);outline:none" value="${name}" disabled>
+    </div>
+    <div class="form-group"><label>Select Campaign</label>
+      <select id="h-camp" style="width:100%;padding:0.62rem 0.9rem;border:2px solid var(--border);border-radius:11px;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:600;background:var(--input-bg);color:var(--text);outline:none">
+        <option value="">Choose a campaign...</option>
+        ${camps.filter(c => c.status === 'Active' || c.status === 'Pending').map(c => `<option value="${c.camp_id}">${c.camp_name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>Role</label>
+      <select id="h-role" style="width:100%;padding:0.62rem 0.9rem;border:2px solid var(--border);border-radius:11px;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:600;background:var(--input-bg);color:var(--text);outline:none">
+        <option>Content Creator</option><option>Brand Ambassador</option><option>Tech Reviewer</option>
+      </select>
+    </div>`;
+  document.getElementById('modal-save-btn').textContent = '🤝 Hire Now';
+  document.getElementById('modal-save-btn').onclick = async () => {
+    const campId = document.getElementById('h-camp').value;
+    const hRole  = document.getElementById('h-role').value;
+    if (!campId) { toast('Please select a campaign!', 'error'); return; }
+    try {
+      const body = {work_id:Math.floor(Date.now()/1000), inf_id:id, camp_id:parseInt(campId), role:hRole, engagement_rate:0};
+      await fetch(`${BASE}/works_on/`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+      toast(`🎉 ${name} hired successfully!`, 'success');
+      const notifKey = 'inf_notifs_' + id;
+      const notifs = JSON.parse(localStorage.getItem(notifKey) || '[]');
+      notifs.push({msg:'You have been selected for a new campaign!', read:false});
+      localStorage.setItem(notifKey, JSON.stringify(notifs));
+      closeModal();
+      await refresh();
+    } catch (e) { toast('Failed to hire. Try again!', 'error'); }
+  };
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function filterInf() {
+  const q = document.getElementById('inf-s').value.toLowerCase();
+  const n = document.getElementById('inf-n').value;
+  renderInfs(infs.filter(i =>
+    (!q || (i.inf_name||'').toLowerCase().includes(q) || (i.handle||'').toLowerCase().includes(q)) &&
+    (!n || i.niche === n)
+  ));
+}
+
+// ═══════════════════════════════════════════════════
+//  BRANDS
+// ═══════════════════════════════════════════════════
+function renderBrands(list) {
+  const g = document.getElementById('brand-grid');
+  const canEdit = role === 'admin';
+  if (!list.length) {
+    g.innerHTML = empty('🏢','No Brands Found','Add a brand to get started!',
+      `<button class="btn btn-coral" onclick="openModal('brand')">➕ Add Brand</button>`);
+    return;
+  }
+  g.innerHTML = list.map((b, i) => {
+    const color = gc(i); const c = camps.filter(x => Number(x.brand_id) === Number(b.brand_id)).length;
+    return `<div class="brand-card">
+      <div class="brand-top" style="background:${color}"></div>
+      <div class="brand-logo" style="background:${color}">${b.brand_name[0]}</div>
+      <div class="brand-name">${b.brand_name}</div>
+      <div class="brand-detail">🏭 ${b.industry || '—'}</div>
+      <div class="brand-detail">📍 ${b.city || '—'}</div>
+      <div class="brand-detail">📧 ${b.email || '—'}</div>
+      <div class="brand-detail" style="color:${color};font-weight:800;margin-top:0.4rem">📢 ${c} Campaign${c !== 1 ? 's' : ''}</div>
+      ${canEdit ? `<div style="display:flex;gap:0.4rem;margin-top:0.8rem"><button class="btn btn-sky btn-sm" onclick="openEditModal('brand',${b.brand_id})">✏️ Edit</button><button class="btn btn-red btn-sm" onclick="confirmDel('brand',${b.brand_id},'${b.brand_name}')">🗑️</button></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function filterBrands() {
+  const q = document.getElementById('brand-s').value.toLowerCase();
+  renderBrands(brands.filter(b => !q || (b.brand_name||'').toLowerCase().includes(q)));
+}
+
+// ═══════════════════════════════════════════════════
+//  CAMPAIGNS
+// ═══════════════════════════════════════════════════
+function renderCamps(list) {
+  const body = document.getElementById('camp-body');
+  const canEdit = role === 'admin' || role === 'brand';
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="6">${empty('📢','No Campaigns','Add a campaign to get started!')}</td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map(c => {
+    const brand = brands.find(b => Number(b.brand_id) === Number(c.brand_id));
+    const sc = c.status === 'Active' ? 'badge-active' : c.status === 'Pending' ? 'badge-pending' : 'badge-completed';
+    return `<tr>
+      <td style="font-weight:800">${c.camp_name}</td>
+      <td>${brand ? brand.brand_name : '—'}</td>
+      <td>${c.niche || '—'}</td>
+      <td style="color:#16a34a;font-weight:800">${fmtAmt(c.budget)}</td>
+      <td><span class="badge ${sc}">${c.status}</span></td>
+      <td>${canEdit
+        ? `<div class="flex-row"><button class="btn btn-sky btn-sm" onclick="openEditModal('campaign',${c.camp_id})">✏️</button><button class="btn btn-red btn-sm" onclick="confirmDel('campaign',${c.camp_id},'${c.camp_name}')">🗑️</button></div>`
+        : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterCamp() {
+  const q = document.getElementById('camp-s').value.toLowerCase();
+  const s = document.getElementById('camp-st').value;
+  renderCamps(camps.filter(c =>
+    (!q || (c.camp_name||'').toLowerCase().includes(q)) && (!s || c.status === s)
+  ));
+}
+
+// ═══════════════════════════════════════════════════
+//  WORKS ON
+// ═══════════════════════════════════════════════════
+function renderWO(list) {
+  const body = document.getElementById('wo-body');
+  const canEdit = role === 'admin' || role === 'brand';
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="4">${empty('🤝','No Assignments','Assign influencers to campaigns!')}</td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map(w => {
+    const inf  = infs.find(i => Number(i.inf_id) === Number(w.inf_id));
+    const camp = camps.find(c => Number(c.camp_id) === Number(w.camp_id));
+    const color = inf ? gc(infs.indexOf(inf)) : '#888';
+    return `<tr>
+      <td><div class="flex-row">${inf ? `<img src="${pp(inf.inf_name, color)}" class="prof-pic-sm">` : ''}${inf ? inf.inf_name : 'ID: ' + w.inf_id}</div></td>
+      <td style="font-weight:700">${camp ? camp.camp_name : 'ID: ' + w.camp_id}</td>
+      <td><span class="badge badge-active">${w.role || 'Content Creator'}</span></td>
+      <td>${canEdit
+        ? `<button class="btn btn-red btn-sm" onclick="confirmDel('works_on',${w.work_id},'this assignment')">🗑️ Remove</button>`
+        : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterWO() {
+  const q = document.getElementById('wo-s').value.toLowerCase();
+  renderWO(wo.filter(w => {
+    const inf  = infs.find(i => Number(i.inf_id) === Number(w.inf_id));
+    const camp = camps.find(c => Number(c.camp_id) === Number(w.camp_id));
+    return !q || (inf && inf.inf_name.toLowerCase().includes(q)) || (camp && camp.camp_name.toLowerCase().includes(q));
+  }));
+}
+
+// ═══════════════════════════════════════════════════
+//  PAYMENTS
+// ═══════════════════════════════════════════════════
+function renderPays(list) {
+  const cs = document.getElementById('pay-camp');
+  const bs = document.getElementById('pay-brand');
+  if (cs) cs.innerHTML = '<option value="">All Campaigns</option>' + camps.map(c => `<option value="${c.camp_id}">${c.camp_name}</option>`).join('');
+  if (bs) bs.innerHTML = '<option value="">All Brands</option>'    + brands.map(b => `<option value="${b.brand_id}">${b.brand_name}</option>`).join('');
+
+  const paid = list.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount), 0);
+  const pend = list.filter(p => p.status === 'Pending').reduce((s, p) => s + Number(p.amount), 0);
+  document.getElementById('p-paid').textContent  = fmtAmt(paid);
+  document.getElementById('p-pend').textContent  = fmtAmt(pend);
+  document.getElementById('p-total').textContent = fmtAmt(paid + pend);
+
+  const body = document.getElementById('pay-body');
+  const canEdit = role === 'admin' || role === 'brand';
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="6">${empty('💸','No Payments','No payment records found.')}</td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map((p, i) => {
+    const inf   = infs.find(x => Number(x.inf_id)   === Number(p.inf_id));
+    const camp  = camps.find(x => Number(x.camp_id)  === Number(p.camp_id));
+    const brand = brands.find(x => Number(x.brand_id) === Number(p.brand_id));
+    const color = gc(i); const sc = p.status === 'Paid' ? 'badge-paid' : 'badge-unpaid';
+    return `<tr>
+      <td><div class="flex-row">${inf ? `<img src="${pp(inf.inf_name, color)}" class="prof-pic-sm">` : ''}${inf ? inf.inf_name : 'ID: ' + p.inf_id}</div></td>
+      <td style="font-weight:700">${camp  ? camp.camp_name   : 'ID: ' + p.camp_id}</td>
+      <td>${brand ? brand.brand_name  : 'ID: ' + p.brand_id}</td>
+      <td style="font-weight:900;color:${p.status === 'Paid' ? '#16a34a' : '#dc2626'}">${fmtAmt(p.amount)}</td>
+      <td><span class="badge ${sc}">${p.status}</span></td>
+      <td><div class="flex-row">
+        <button class="btn btn-sky btn-sm" onclick="showReceipt(${p.pay_id})">🧾</button>
+        ${canEdit && p.status === 'Pending' ? `<button class="btn btn-mint btn-sm" onclick="markPaid(${p.pay_id})">✅ Pay</button>` : ''}
+        ${canEdit ? `<button class="btn btn-red btn-sm" onclick="confirmDel('payment',${p.pay_id},'Payment #${p.pay_id}')">🗑️</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterPay() {
+  const q      = document.getElementById('pay-s').value.toLowerCase();
+  const s      = document.getElementById('pay-f').value;
+  const campF  = document.getElementById('pay-camp').value;
+  const brandF = document.getElementById('pay-brand').value;
+  const filtered = pays.filter(p => {
+    const inf   = infs.find(x => Number(x.inf_id)   === Number(p.inf_id));
+    const camp  = camps.find(x => Number(x.camp_id)  === Number(p.camp_id));
+    const brand = brands.find(x => Number(x.brand_id) === Number(p.brand_id));
+    return (
+      (!q || (inf && inf.inf_name.toLowerCase().includes(q)) || (camp && camp.camp_name.toLowerCase().includes(q)) || (brand && brand.brand_name.toLowerCase().includes(q))) &&
+      (!s || p.status === s) &&
+      (!campF  || String(p.camp_id)  === campF) &&
+      (!brandF || String(p.brand_id) === brandF)
+    );
+  });
+  const body    = document.getElementById('pay-body');
+  const canEdit = role === 'admin' || role === 'brand';
+  if (!filtered.length) {
+    body.innerHTML = `<tr><td colspan="6">${empty('💸','No Results','Try a different filter.')}</td></tr>`;
+    return;
+  }
+  body.innerHTML = filtered.map((p, i) => {
+    const inf   = infs.find(x => Number(x.inf_id)   === Number(p.inf_id));
+    const camp  = camps.find(x => Number(x.camp_id)  === Number(p.camp_id));
+    const brand = brands.find(x => Number(x.brand_id) === Number(p.brand_id));
+    const color = gc(i); const sc = p.status === 'Paid' ? 'badge-paid' : 'badge-unpaid';
+    return `<tr>
+      <td><div class="flex-row">${inf ? `<img src="${pp(inf.inf_name, color)}" class="prof-pic-sm">` : ''}${inf ? inf.inf_name : 'ID: ' + p.inf_id}</div></td>
+      <td style="font-weight:700">${camp  ? camp.camp_name  : 'ID: ' + p.camp_id}</td>
+      <td>${brand ? brand.brand_name : 'ID: ' + p.brand_id}</td>
+      <td style="font-weight:900;color:${p.status === 'Paid' ? '#16a34a' : '#dc2626'}">${fmtAmt(p.amount)}</td>
+      <td><span class="badge ${sc}">${p.status}</span></td>
+      <td><div class="flex-row">
+        <button class="btn btn-sky btn-sm" onclick="showReceipt(${p.pay_id})">🧾</button>
+        ${canEdit && p.status === 'Pending' ? `<button class="btn btn-mint btn-sm" onclick="markPaid(${p.pay_id})">✅ Pay</button>` : ''}
+        ${canEdit ? `<button class="btn btn-red btn-sm" onclick="confirmDel('payment',${p.pay_id},'Payment #${p.pay_id}')">🗑️</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function markPaid(id) {
+  try {
+    const pay = pays.find(p => Number(p.pay_id) === Number(id));
+    if (!pay) { toast('Payment not found!', 'error'); return; }
+    // PRIVACY: brand can only mark their own payments
+    if (role === 'brand' && window._myBrandId !== 'ALL' && Number(pay.brand_id) !== Number(window._myBrandId)) {
+      toast('Unauthorised action!', 'error'); return;
+    }
+    const body = {pay_id:pay.pay_id, inf_id:pay.inf_id, camp_id:pay.camp_id, brand_id:pay.brand_id, amount:pay.amount, status:'Paid'};
+    const r = await fetch(`${BASE}/payment/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if (r.ok || r.status === 200 || r.status === 201) { toast('Payment marked as Paid! 💸', 'success'); await refresh(); }
+    else { toast('Failed to update payment', 'error'); }
+  } catch (e) { toast('Failed to update payment', 'error'); }
+}
+
+// ═══════════════════════════════════════════════════
+//  RECEIPT
+// ═══════════════════════════════════════════════════
+function showReceipt(id) {
+  const p = pays.find(x => Number(x.pay_id) === Number(id)); if (!p) return;
+  const inf   = infs.find(x => Number(x.inf_id)   === Number(p.inf_id));
+  const camp  = camps.find(x => Number(x.camp_id)  === Number(p.camp_id));
+  const brand = brands.find(x => Number(x.brand_id) === Number(p.brand_id));
+  document.getElementById('receipt-content').innerHTML = `<div class="receipt-box">
+    <div class="receipt-header">
+      <div class="receipt-logo">Influencer<span>Collab</span></div>
+      <div style="font-size:0.8rem;color:#888;margin-top:0.3rem">Payment Receipt</div>
+      <div style="font-size:0.75rem;color:#888">Receipt #${p.pay_id}</div>
+    </div>
+    <div class="receipt-row"><span class="r-label">Influencer</span><span class="r-val">${inf ? inf.inf_name : 'ID: ' + p.inf_id}</span></div>
+    <div class="receipt-row"><span class="r-label">Campaign</span><span class="r-val">${camp ? camp.camp_name : 'ID: ' + p.camp_id}</span></div>
+    <div class="receipt-row"><span class="r-label">Brand</span><span class="r-val">${brand ? brand.brand_name : 'ID: ' + p.brand_id}</span></div>
+    <div class="receipt-row"><span class="r-label">Status</span><span class="r-val" style="color:${p.status === 'Paid' ? '#16a34a' : '#dc2626'}">${p.status}</span></div>
+    <div class="receipt-total"><span>Total Amount</span><span style="color:#FF6B6B">${fmtAmt(p.amount)}</span></div>
+  </div>`;
+  document.getElementById('receipt-overlay').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════
+//  LEADERBOARD
+// ═══════════════════════════════════════════════════
+function renderLB() {
+  const byF = [...infs].sort((a, b) => b.followers - a.followers);
+  const byE = [...infs].sort((a, b) => b.engagement_rate - a.engagement_rate);
+  const medals = ['🥇','🥈','🥉'];
+  function build(list, key, fmtFn) {
+    if (!list.length) return empty('🏆','No Data','Add influencers to see rankings.');
+    return list.map((inf, i) => {
+      const color = gc(i); const pct = Math.round((inf[key] / list[0][key]) * 100);
+      return `<div class="lb-item">
+        <div class="lb-rank" style="color:${i < 3 ? ['gold','silver','#cd7f32'][i] : 'var(--muted)'}">${medals[i] || i + 1}</div>
+        <img src="${pp(inf.inf_name, color)}" class="prof-pic-sm">
+        <div class="lb-info">
+          <div class="lb-name">${inf.inf_name}</div>
+          <div class="lb-detail">${inf.niche} • ${inf.city}</div>
+          <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%;background:${color}"></div></div>
+        </div>
+        <div class="lb-score" style="color:${color}">${fmtFn(inf[key])}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('lb-f').innerHTML = build(byF, 'followers', fmt);
+  document.getElementById('lb-e').innerHTML = build(byE, 'engagement_rate', v => v + '%');
+}
+
+// ═══════════════════════════════════════════════════
+//  ANALYTICS
+// ═══════════════════════════════════════════════════
+function drawAnalytics() {
+  // PRIVACY: for brand, only show influencers linked to their campaigns
+  const visibleInfIds = role === 'brand'
+    ? new Set(wo.map(w => Number(w.inf_id)))
+    : null; // null = all
+  const analyticsInfs = visibleInfIds
+    ? infs.filter(i => visibleInfIds.has(Number(i.inf_id)))
+    : infs;
+
+  const n = {};
+  analyticsInfs.forEach(i => { n[i.niche] = (n[i.niche] || 0) + 1; });
+  const c3 = document.getElementById('nicheBarChart');
+  if (c3) {
+    if (charts.nicheBar) charts.nicheBar.destroy();
+    charts.nicheBar = new Chart(c3.getContext('2d'), {
+      type:'bar', data:{labels:Object.keys(n), datasets:[{label:'Influencers', data:Object.values(n), backgroundColor:COLORS, borderRadius:8, borderSkipped:false}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{stepSize:1}}}}
+    });
+  }
+  const st = {Active:0, Completed:0};
+  camps.forEach(c => { if (st[c.status] !== undefined) st[c.status]++; });
+  const c4 = document.getElementById('campStatusChart');
+  if (c4) {
+    if (charts.campSt) charts.campSt.destroy();
+    charts.campSt = new Chart(c4.getContext('2d'), {
+      type:'doughnut', data:{labels:Object.keys(st), datasets:[{data:Object.values(st), backgroundColor:['#6BCB77','#4D96FF'], borderWidth:2, borderColor:'rgba(255,255,255,0.5)'}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{font:{family:'Nunito'}, boxWidth:12}}}}
+    });
+  }
+  const em = {};
+  pays.filter(p => p.status === 'Paid').forEach(p => {
+    const key = String(Number(p.inf_id)); // normalise: "321" and 321 both → "321"
+    em[key] = (em[key] || 0) + Number(p.amount);
+  });
+  const sorted = Object.entries(em).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const max = sorted[0] ? sorted[0][1] : 1;
+  const el = document.getElementById('an-earners');
+  if (el) el.innerHTML = sorted.length ? sorted.map(([id, amt], i) => {
+    const inf = infs.find(x => Number(x.inf_id) === Number(id));
+    const name = inf ? inf.inf_name : 'ID: ' + id;
+    const color = gc(i); const pct = Math.round((amt / max) * 100);
+    return `<div class="top-inf-row"><img src="${pp(name, color)}" class="prof-pic-sm" style="flex-shrink:0"><div class="top-inf-info"><div class="top-inf-name">${name}</div><div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div></div><div style="font-weight:900;color:${color};flex-shrink:0">${fmtAmt(amt)}</div></div>`;
+  }).join('') : empty('💰','No Data','No paid payments yet.');
+
+  const tb = camps.reduce((s, c) => s + Number(c.budget), 0);
+  const ae = analyticsInfs.length ? analyticsInfs.reduce((s, i) => s + Number(i.engagement_rate), 0) / analyticsInfs.length : 0;
+  const tp = pays.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount), 0);
+  const se = document.getElementById('an-stats');
+  if (se) se.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">${
+    [['Total Budget',fmtAmt(tb),'#4D96FF'],['Avg Engagement',ae.toFixed(1)+'%','#FF6B6B'],['Total Paid',fmtAmt(tp),'#6BCB77'],['Active Campaigns',camps.filter(c => c.status === 'Active').length,'#C77DFF']]
+    .map(([l, v, c]) => `<div style="background:var(--input-bg);border-radius:12px;padding:0.9rem;text-align:center"><div style="font-family:'Boogaloo',cursive;font-size:1.6rem;color:${c}">${v}</div><div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;color:var(--muted)">${l}</div></div>`).join('')
+  }</div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  MY PROFILE (influencer)
+// ═══════════════════════════════════════════════════
+function renderMyProfile() {
+  const inf = infs.find(i => Number(i.inf_id) === Number(window._myInfId));
+  if (!inf) { document.getElementById('my-profile-content').innerHTML = empty('👤','Profile Not Found','Your profile could not be found.'); return; }
+  const color = gc(0);
+  const myP = pays.filter(p => Number(p.inf_id) === Number(inf.inf_id));
+  const te  = myP.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount), 0);
+  document.getElementById('my-profile-content').innerHTML = `<div class="card">
+    <div class="profile-header">
+      <img src="${pp(inf.inf_name, color)}" class="profile-big-pic">
+      <div>
+        <h2 style="font-family:'Boogaloo',cursive;font-size:1.6rem">${inf.inf_name}</h2>
+        <p style="color:var(--muted);font-size:0.88rem;font-weight:600">${inf.handle || '—'} • ${inf.niche}</p>
+        <p style="color:var(--muted);font-size:0.82rem;font-weight:600">📍 ${inf.city || '—'} • 📧 ${inf.email || '—'}</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+      ${[['Followers',fmt(inf.followers),'#FF6B6B'],['Engagement',inf.engagement_rate+'%','#4D96FF'],['Total Earned',fmtAmt(te),'#6BCB77']]
+        .map(([l, v, c]) => `<div style="background:var(--input-bg);border-radius:12px;padding:1rem;text-align:center"><div style="font-family:'Boogaloo',cursive;font-size:1.5rem;color:${c}">${v}</div><div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--muted)">${l}</div></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  MY PAYMENTS (influencer)
+// ═══════════════════════════════════════════════════
+function renderMyPayments() {
+  const myP  = pays.filter(p => Number(p.inf_id) === Number(window._myInfId));
+  const paid = myP.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount), 0);
+  const pend = myP.filter(p => p.status === 'Pending').reduce((s, p) => s + Number(p.amount), 0);
+  document.getElementById('mp-paid').textContent  = fmtAmt(paid);
+  document.getElementById('mp-pend').textContent  = fmtAmt(pend);
+  document.getElementById('mp-total').textContent = fmtAmt(paid + pend);
+  const body = document.getElementById('my-pay-body');
+  if (!myP.length) { body.innerHTML = `<tr><td colspan="5">${empty('💸','No Payments','You have no payment records yet.')}</td></tr>`; return; }
+  body.innerHTML = myP.map(p => {
+    const camp  = camps.find(c => Number(c.camp_id)  === Number(p.camp_id));
+    const brand = brands.find(b => Number(b.brand_id) === Number(p.brand_id));
+    const sc    = p.status === 'Paid' ? 'badge-paid' : 'badge-unpaid';
+    return `<tr>
+      <td>${camp  ? camp.camp_name   : 'ID: ' + p.camp_id}</td>
+      <td>${brand ? brand.brand_name : 'ID: ' + p.brand_id}</td>
+      <td style="font-weight:900;color:${p.status === 'Paid' ? '#16a34a' : '#dc2626'}">${fmtAmt(p.amount)}</td>
+      <td><span class="badge ${sc}">${p.status}</span></td>
+      <td><button class="btn btn-sky btn-sm" onclick="showReceipt(${p.pay_id})">🧾 Receipt</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  ALERTS + BADGE
+// ═══════════════════════════════════════════════════
+function checkAlerts() {
+  const area = document.getElementById('alert-area');
+  if (!area || role === 'influencer') return;
+  let a = '';
+  const pc = pays.filter(p => p.status === 'Pending').length;
+  if (pc > 0) a += `<div class="alert-banner">⚠️ <strong>${pc} pending payment${pc > 1 ? 's' : ''}</strong> waiting to be processed!</div>`;
+  const exp = camps.filter(c => {
+    if (c.status !== 'Active' || !c.end_date) return false;
+    const d = (new Date(c.end_date) - new Date()) / (1000 * 60 * 60 * 24);
+    return d < 7 && d > 0;
+  });
+  if (exp.length > 0) a += `<div class="alert-banner">🔔 <strong>${exp.length} campaign${exp.length > 1 ? 's' : ''}</strong> ending within 7 days!</div>`;
+  area.innerHTML = a;
+}
+
+function updateBadge() {
+  const c = pays.filter(p => p.status === 'Pending').length;
+  const b = document.getElementById('pending-badge'); if (!b) return;
+  if (c > 0) { b.textContent = c; b.style.display = 'flex'; } else b.style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL FORMS
+// ═══════════════════════════════════════════════════
+const MF = {
+  influencer: {t:'⭐ Influencer', f:`
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input id="f-name" placeholder="Enter full name"></div>
+      <div class="form-group"><label>Handle</label><input id="f-handle" placeholder="@username"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Niche</label><select id="f-niche"><option value="">Select Niche</option><option>Fashion</option><option>Fitness</option><option>Food</option><option>Lifestyle</option><option>Travel</option><option>Tech</option></select></div>
+      <div class="form-group"><label>City</label><input id="f-city" placeholder="Enter city"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Followers</label><input id="f-fol" type="number" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Engagement %</label><input id="f-eng" type="number" min="0" step="0.1" placeholder="0.0"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="email@example.com"></div>`},
+  brand: {t:'🏢 Brand', f:`
+    <div class="form-row">
+      <div class="form-group"><label>Brand Name</label><input id="f-bname" placeholder="Nike India"></div>
+      <div class="form-group"><label>Industry</label><input id="f-bin" placeholder="Sportswear"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input id="f-bemail" type="email" placeholder="contact@brand.com"></div>
+      <div class="form-group"><label>City</label><input id="f-bcity" placeholder="Mumbai"></div>
+    </div>`},
+  campaign: {t:'📢 Campaign', f:`
+    <div class="form-group"><label>Campaign Name</label><input id="f-cname" placeholder="Enter campaign name"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Brand</label><select id="f-cbid"><option value="">Select Brand</option></select></div>
+      <div class="form-group"><label>Niche</label><select id="f-cniche"><option value="">Select Niche</option><option>Fashion</option><option>Fitness</option><option>Food</option><option>Lifestyle</option><option>Travel</option><option>Tech</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Budget (₹)</label><input id="f-cbud" type="number" min="0" value="0"></div>
+      <div class="form-group"><label>Status</label><select id="f-cst"><option value="">Select Status</option><option>Active</option><option>Completed</option></select></div>
+    </div>`},
+  payment: {t:'💸 Payment', f:`
+    <div class="form-row">
+      <div class="form-group"><label>Influencer</label><select id="f-piid"><option value="">Select Influencer</option></select></div>
+      <div class="form-group"><label>Campaign</label><select id="f-pcid"><option value="">Select Campaign</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Brand</label><select id="f-pbid"><option value="">Select Brand</option></select></div>
+      <div class="form-group"><label>Amount (₹)</label><input id="f-pamt" type="number" min="0" value="0"></div>
+    </div>
+    <div class="form-group"><label>Status</label><select id="f-pst"><option value="" disabled selected>Select Status</option><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>`},
+  workson: {t:'🤝 Assign', f:`
+    <div class="form-row">
+      <div class="form-group"><label>Influencer</label><select id="f-wiid"><option value="">Select Influencer</option></select></div>
+      <div class="form-group"><label>Campaign</label><select id="f-wcid"><option value="">Select Campaign</option></select></div>
+    </div>
+    <div class="form-group"><label>Role</label><select id="f-wrole"><option>Content Creator</option><option>Brand Ambassador</option><option>Tech Reviewer</option></select></div>`}
+};
+
+function openModal(type) {
+  mType = type; editId = null;
+  const m = MF[type];
+  document.getElementById('modal-title-text').textContent = '➕ Add ' + m.t;
+  document.getElementById('modal-body').innerHTML = m.f;
+  document.getElementById('modal-save-btn').textContent = '💾 Save';
+  document.getElementById('modal-save-btn').onclick = saveModal;
+  _populateDropdowns(type);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditModal(type, id) {
+  mType = type; editId = id;
+  const m = MF[type];
+  document.getElementById('modal-title-text').textContent = '✏️ Edit ' + m.t;
+  document.getElementById('modal-body').innerHTML = m.f;
+  document.getElementById('modal-save-btn').textContent = '💾 Update';
+  document.getElementById('modal-save-btn').onclick = saveModal;
+  document.getElementById('modal-overlay').classList.add('open');
+  _populateDropdowns(type);
+
+  if (type === 'influencer') {
+    const inf = infs.find(i => Number(i.inf_id) === Number(id));
+    if (!inf) { toast('Could not find influencer data!', 'error'); return; }
+    document.getElementById('f-name').value  = inf.inf_name || '';
+    document.getElementById('f-handle').value = inf.handle || '';
+    document.getElementById('f-city').value  = inf.city || '';
+    document.getElementById('f-fol').value   = inf.followers || 0;
+    document.getElementById('f-eng').value   = inf.engagement_rate || 0;
+    document.getElementById('f-email').value = inf.email || '';
+    document.getElementById('f-niche').value = inf.niche || '';
+  } else if (type === 'brand') {
+    const b = brands.find(x => Number(x.brand_id) === Number(id));
+    if (!b) { toast('Could not find brand data!', 'error'); return; }
+    document.getElementById('f-bname').value  = b.brand_name || '';
+    document.getElementById('f-bin').value    = b.industry || '';
+    document.getElementById('f-bemail').value = b.email || '';
+    document.getElementById('f-bcity').value  = b.city || '';
+  } else if (type === 'campaign') {
+    const c = camps.find(x => Number(x.camp_id) === Number(id));
+    if (!c) { toast('Could not find campaign data!', 'error'); return; }
+    const sel = document.getElementById('f-cbid');
+    if (sel) sel.innerHTML = '<option value="">Select Brand</option>' + brands.map(b => `<option value="${b.brand_id}"${Number(b.brand_id) === Number(c.brand_id) ? ' selected' : ''}>${b.brand_name}</option>`).join('');
+    document.getElementById('f-cname').value  = c.camp_name || '';
+    document.getElementById('f-cniche').value = c.niche || '';
+    document.getElementById('f-cbud').value   = c.budget || 0;
+    document.getElementById('f-cst').value    = c.status || '';
+  }
+}
+
+function _populateDropdowns(type) {
+  if (type === 'campaign') {
+    const sel = document.getElementById('f-cbid');
+    if (sel) sel.innerHTML = '<option value="">Select Brand</option>' + brands.map(b => `<option value="${b.brand_id}">${b.brand_name}</option>`).join('');
+  }
+  if (type === 'workson') {
+    const is = document.getElementById('f-wiid'); const cs = document.getElementById('f-wcid');
+    if (is) is.innerHTML = '<option value="">Select Influencer</option>' + infs.map(i => `<option value="${i.inf_id}">${i.inf_name}</option>`).join('');
+    if (cs) cs.innerHTML = '<option value="">Select Campaign</option>'   + camps.filter(c => c.status === 'Active').map(c => `<option value="${c.camp_id}">${c.camp_name}</option>`).join('');
+  }
+  if (type === 'payment') {
+    const is = document.getElementById('f-piid'); const cs = document.getElementById('f-pcid'); const bs = document.getElementById('f-pbid');
+    if (is) is.innerHTML = '<option value="">Select Influencer</option>' + infs.map(i => `<option value="${i.inf_id}">${i.inf_name}</option>`).join('');
+    if (cs) cs.innerHTML = '<option value="">Select Campaign</option>'   + camps.map(c => `<option value="${c.camp_id}">${c.camp_name}</option>`).join('');
+    if (bs) bs.innerHTML = '<option value="">Select Brand</option>'      + brands.map(b => `<option value="${b.brand_id}">${b.brand_name}</option>`).join('');
+  }
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+async function saveModal() {
+  const btn = document.getElementById('modal-save-btn');
+  btn.disabled = true; const origText = btn.textContent; btn.textContent = '⏳ Saving...';
+  let body = {}, ep = '';
+  try {
+    if (mType === 'influencer') {
+      const followers   = parseInt(document.getElementById('f-fol').value) || 0;
+      const engagement  = parseFloat(document.getElementById('f-eng').value) || 0;
+      if (followers < 0 || engagement < 0) { toast('Values cannot be negative!', 'error'); return; }
+      body = {inf_name:document.getElementById('f-name').value, handle:document.getElementById('f-handle').value, niche:document.getElementById('f-niche').value, city:document.getElementById('f-city').value, followers, engagement_rate:engagement, email:document.getElementById('f-email').value};
+      ep = 'influencer';
+      if (!body.inf_name || !body.handle || !body.niche) { toast('Please enter name, handle and select niche!', 'error'); return; }
+      if (!editId) body.inf_id = Math.floor(Date.now() / 1000);
+    } else if (mType === 'brand') {
+      body = {brand_name:document.getElementById('f-bname').value, industry:document.getElementById('f-bin').value, email:document.getElementById('f-bemail').value, city:document.getElementById('f-bcity').value};
+      ep = 'brand';
+      if (!body.brand_name) { toast('Please enter brand name!', 'error'); return; }
+      if (!editId) body.brand_id = Math.floor(Date.now() / 1000);
+    } else if (mType === 'campaign') {
+      const budget = parseInt(document.getElementById('f-cbud').value) || 0;
+      if (budget < 0) { toast('Budget cannot be negative!', 'error'); return; }
+      body = {camp_name:document.getElementById('f-cname').value, brand_id:parseInt(document.getElementById('f-cbid').value), niche:document.getElementById('f-cniche').value, budget, status:document.getElementById('f-cst').value, start_date:null, end_date:null};
+      ep = 'campaign';
+      if (!body.camp_name || !body.brand_id || !body.niche || !body.status) { toast('Please fill all fields!', 'error'); return; }
+      if (!editId) body.camp_id = Math.floor(Date.now() / 1000);
+    } else if (mType === 'payment') {
+      const statusVal = document.getElementById('f-pst').value;
+      const amount    = parseInt(document.getElementById('f-pamt').value) || 0;
+      if (amount < 0) { toast('Amount cannot be negative!', 'error'); return; }
+      body = {inf_id:parseInt(document.getElementById('f-piid').value), camp_id:parseInt(document.getElementById('f-pcid').value), brand_id:parseInt(document.getElementById('f-pbid').value), amount, pay_date:null, status:statusVal};
+      ep = 'payment';
+      if (!body.inf_id || !body.camp_id || !body.brand_id) { toast('Please select all fields!', 'error'); return; }
+      if (!statusVal) { toast('Please select payment status!', 'error'); return; }
+      body.pay_id = Math.floor(Date.now() / 1000);
+    } else if (mType === 'workson') {
+      body = {inf_id:parseInt(document.getElementById('f-wiid').value), camp_id:parseInt(document.getElementById('f-wcid').value), role:document.getElementById('f-wrole').value, engagement_rate:0};
+      ep = 'works_on';
+      if (!body.inf_id || !body.camp_id) { toast('Please select influencer and campaign!', 'error'); return; }
+      body.work_id = Math.floor(Date.now() / 1000);
+    }
+    const url = editId ? `${BASE}/${ep}/${editId}` : `${BASE}/${ep}/`;
+    const r = await fetch(url, {method:editId ? 'PUT' : 'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if (r.ok || r.status === 200 || r.status === 201) { toast(editId ? 'Updated! ✅' : 'Added! 🎉', 'success'); closeModal(); await refresh(); }
+    else { toast('Error saving. Please check inputs!', 'error'); }
+  } catch (e) { toast('Failed to save', 'error'); }
+  finally { btn.disabled = false; btn.textContent = origText; }
+}
+
+// ═══════════════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════════════
+function confirmDel(type, id, name) {
+  const numId = Number(id);
+
+  // PRIVACY GUARD: brand can only delete records belonging to them
+  if (role === 'brand' && window._myBrandId !== 'ALL') {
+    const bid = Number(window._myBrandId);
+    if (type === 'campaign') {
+      const c = camps.find(x => Number(x.camp_id) === numId);
+      if (!c || Number(c.brand_id) !== bid) { toast('Unauthorised: not your campaign!', 'error'); return; }
+    }
+    if (type === 'payment') {
+      const p = pays.find(x => Number(x.pay_id) === numId);
+      if (!p || Number(p.brand_id) !== bid) { toast('Unauthorised: not your payment!', 'error'); return; }
+    }
+    if (type === 'works_on' || type === 'workson') {
+      const w = wo.find(x => Number(x.work_id) === numId);
+      if (w) {
+        const c = camps.find(x => Number(x.camp_id) === Number(w.camp_id));
+        if (!c || Number(c.brand_id) !== bid) { toast('Unauthorised: not your assignment!', 'error'); return; }
+      }
+    }
+  }
+
+  let extraMsg = '';
+  if (type === 'influencer') {
+    const pc = pays.filter(p => Number(p.inf_id) === numId).length;
+    const wc = wo.filter(w => Number(w.inf_id) === numId).length;
+    if (pc || wc) extraMsg = `\n⚠️ Also deletes ${pc} payment(s) & ${wc} assignment(s)`;
+  }
+  document.getElementById('confirm-msg').textContent = `Delete "${name}"? This cannot be undone.${extraMsg}`;
+  document.getElementById('confirm-overlay').classList.add('open');
+  document.getElementById('confirm-yes').onclick = async () => {
+    document.getElementById('confirm-overlay').classList.remove('open');
+    try {
+      const endpoint = (type === 'workson' || type === 'works_on') ? 'works_on' : type;
+      const r = await fetch(`${BASE}/${endpoint}/${id}`, {method:'DELETE'});
+      if (r.ok || r.status === 200 || r.status === 204) { toast('Deleted! 🗑️', 'success'); await refresh(); }
+      else { toast('Delete failed: ' + r.status, 'error'); }
+    } catch (e) { toast('Failed to delete', 'error'); }
+  };
+}
+</script>
+</body>
+</html>
