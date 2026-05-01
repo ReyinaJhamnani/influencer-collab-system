@@ -96,6 +96,7 @@ influencer-collab-system/
 
 ## Analytics Page
 <img width="1089" height="477" alt="image" src="https://github.com/user-attachments/assets/45cfc920-4465-41ac-ac01-a691cef8dd97" />
+
 ---
 
 ## 🎯 Learning Outcomes
